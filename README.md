@@ -76,7 +76,7 @@ eee
 
 ### 서버 시작
 ```powershell
-C:\Users\gwangjin\AppData\Local\anaconda3\python.exe server.py
+python.exe server.py
 ```
 이후 브라우저에서 **http://localhost:8000** 에 접속하세요.
 
