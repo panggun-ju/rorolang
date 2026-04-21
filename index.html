@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoRo-Lang</title>
+    <link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+    <header>
+        <div class="logo">RoRo-Lang</div>
+        <div class="controls">
+            <div class="control-group">
+                <label>BPM</label>
+                <input type="number" id="bpmInput" value="120" min="60" max="240">
+            </div>
+            <div class="control-group">
+                <label><input type="checkbox" id="drumCheck" checked> DRUM LOOP</label>
+            </div>
+            <div class="control-group">
+                <label>ZOOM</label>
+                <input type="range" id="zoomInput" value="100" min="50" max="300">
+            </div>
+            <div class="control-group buttons">
+                <button id="playBtn" title="Spacebar">PLAY</button>
+                <button id="stopBtn">STOP</button>
+            </div>
+        </div>
+    </header>
+    
+    <div class="main-content">
+        <aside class="sidebar">
+            <div class="sidebar-header">Command Browser</div>
+            <div class="sidebar-info">Drag commands to tracks to build logic.</div>
+            <!-- 명령어 템플릿 -->
+            <div class="sound-block-template" draggable="true" data-type="ob">ob <span class="desc">+1 Value</span></div>
+            <div class="sound-block-template" draggable="true" data-type="yeoja">yeoja <span class="desc">Pointer End</span></div>
+            <div class="sound-block-template" draggable="true" data-type="ingan">ingan <span class="desc">Increment</span></div>
+            <div class="sound-block-template" draggable="true" data-type="gangnam">gangnam <span class="desc">Decrement</span></div>
+            <div class="sound-block-template" draggable="true" data-type="sexy">sexy <span class="desc">Var Name</span></div>
+            <div class="sound-block-template" draggable="true" data-type="ah">ah <span class="desc">Output</span></div>
+            <div class="sound-block-template" draggable="true" data-type="damn">damn <span class="desc">Loop Start</span></div>
+            <div class="sound-block-template" draggable="true" data-type="girl">girl <span class="desc">Loop End</span></div>
+            <div class="sound-block-template" draggable="true" data-type="eee">eee <span class="desc">Terminate</span></div>
+            
+            <!-- 리믹스 명령어 -->
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-header">Remix Commands</div>
+            <div class="sound-block-template remix" draggable="true" data-type="sikhye">sikhye <span class="desc">File→Pitch</span></div>
+            <div class="sound-block-template remix" draggable="true" data-type="tokki">tokki <span class="desc">File→Speed</span></div>
+            <div class="sound-block-template remix" draggable="true" data-type="mashup">mashup <span class="desc">Blend Files</span></div>
+            <div class="sound-block-template remix" draggable="true" data-type="chop">chop <span class="desc">Slice Audio</span></div>
+            <div class="sound-block-template remix" draggable="true" data-type="stutter">stutter <span class="desc">Repeat Mode</span></div>
+            
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-header">Example Tracks</div>
+            <button class="example-btn" onclick="loadExampleTrack('add')">📊 3+5=8</button>
+            <button class="example-btn" onclick="loadExampleTrack('countdown')">🔢 카운트다운</button>
+            <button class="example-btn" onclick="loadExampleTrack('factorial')">🎯 4! = 24</button>
+            
+            <!-- 업로드 영역 -->
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-header">Sample Upload</div>
+            <div class="upload-area" id="uploadArea">
+                <input type="file" id="audioUpload" accept=".wav,.mp3,.ogg" multiple style="display:none">
+                <div class="upload-dropzone" id="dropzone">
+                    <div class="upload-icon">+</div>
+                    <div class="upload-text">Drop WAV/MP3<br>or Click</div>
+                </div>
+            </div>
+            <div class="uploaded-samples" id="uploadedSamples"></div>
+        </aside>
+        
+        <div class="timeline-area" id="timelineArea">
+            <div class="timeline-grid" id="timelineGrid"></div>
+            <div class="playhead" id="playhead"></div>
+            
+            <div class="track" data-track="1">
+                <div class="track-label code-label">
+                    <div class="track-name">LOGIC_CORE</div>
+                    <div class="track-meta">Code Stream</div>
+                </div>
+                <div class="track-content" id="track1"></div>
+            </div>
+            <div class="track" data-track="2">
+                <div class="track-label">
+                    <div class="track-name">SUB_LAYER_01</div>
+                    <div class="track-meta">Audio/Sync</div>
+                </div>
+                <div class="track-content" id="track2"></div>
+            </div>
+            <div class="track" data-track="3">
+                <div class="track-label">
+                    <div class="track-name">SUB_LAYER_02</div>
+                    <div class="track-meta">Audio/Sync</div>
+                </div>
+                <div class="track-content" id="track3"></div>
+            </div>
+            <div class="track" data-track="4">
+                <div class="track-label">
+                    <div class="track-name">SUB_LAYER_03</div>
+                    <div class="track-meta">Audio/Sync</div>
+                </div>
+                <div class="track-content" id="track4"></div>
+            </div>
+            <div class="track" data-track="5">
+                <div class="track-label">
+                    <div class="track-name">MASTER_MIX</div>
+                    <div class="track-meta">Aux Out</div>
+                </div>
+                <div class="track-content" id="track5"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="console-area">
+        <div class="console-header">System Debug Output</div>
+        <div id="consoleText"></div>
+    </div>
+
+    <script type="module" src="app.js?v=2"></script>
+    <script type="module">
+        import { EXAMPLE_CODES, codeToTrackData, loadProjectToUI } from './track-examples.js';
+        
+        // 예시 트랙 로드 함수 (전역에서 접근 가능)
+        window.loadExampleTrack = function(exampleName) {
+            const code = EXAMPLE_CODES[exampleName];
+            if (!code) {
+                console.error('Unknown example:', exampleName);
+                return;
+            }
+            
+            // 트랙1의 기존 블록 모두 제거
+            const track1 = document.getElementById('track1');
+            track1.innerHTML = '';
+            
+            // 코드를 트랙 데이터로 변환
+            const bpm = parseInt(document.getElementById('bpmInput').value) || 120;
+            const project = codeToTrackData(code, bpm);
+            
+            // 블록 생성 함수 (app.js의 createBlock과 유사)
+            const pps = (bpm / 60) * 100; // 기본 zoom 100
+            
+            project.tracks[0].blocks.forEach(block => {
+                const blockEl = document.createElement('div');
+                blockEl.className = 'sound-block code-track';
+                blockEl.dataset.type = block.type;
+                blockEl.dataset.time = block.time;
+                blockEl.dataset.duration = block.duration;
+                blockEl.textContent = block.originalToken || block.type;
+                
+                // 위치 계산
+                const left = block.time * pps;
+                const width = Math.max(20, block.duration * pps);
+                blockEl.style.left = `${left}px`;
+                blockEl.style.width = `${width}px`;
+                
+                // 우클릭 삭제
+                blockEl.addEventListener('contextmenu', (ev) => {
+                    ev.preventDefault();
+                    blockEl.remove();
+                });
+                
+                track1.appendChild(blockEl);
+            });
+            
+            console.log(`[Example Loaded] ${exampleName}: ${code}`);
+        };
+        
+        console.log('[RoRo Examples] 예시 코드:', Object.keys(EXAMPLE_CODES));
+        console.log('사용법: loadExampleTrack("add") 또는 loadExampleTrack("countdown") 또는 loadExampleTrack("factorial")');
+    </script>
+</body>
+</html>

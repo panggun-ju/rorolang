@@ -1,0 +1,722 @@
+:root {
+    /* DAW Aesthetic: Pro Dark Industrial */
+    --bg-base: #0a0a0b;
+    --bg-panel: #141417;
+    --bg-track: #1a1a1e;
+    --bg-track-alt: #1e1e24;
+    --border-dim: #2a2a32;
+    --border-bright: #3a3a45;
+    
+    --accent-primary: #a78bfa; /* Soft Violet */
+    --accent-secondary: #3b82f6; /* DAW Blue */
+    --accent-success: #10b981; /* Logic Pro Green */
+    --accent-danger: #ef4444; /* Record Red */
+    
+    --text-main: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-muted: #64748b;
+    
+    --playhead-color: #ff3b3b;
+    
+    /* Typography */
+    --font-ui: 'Inter', -apple-system, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+body {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    font-family: var(--font-ui);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    letter-spacing: -0.01em;
+}
+
+/* --- Header & Top Bar --- */
+header {
+    background-color: var(--bg-panel);
+    height: 56px;
+    min-height: 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--border-dim);
+    z-index: 100;
+}
+
+.logo {
+    font-weight: 800;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logo span {
+    color: var(--accent-primary);
+}
+
+.controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    background: #000;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border-dim);
+    gap: 8px;
+}
+
+.control-group label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+input[type="number"] {
+    background: transparent;
+    border: none;
+    color: var(--accent-success);
+    width: 45px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    outline: none;
+    text-align: right;
+}
+
+input[type="range"] {
+    width: 80px;
+    height: 4px;
+    accent-color: var(--accent-primary);
+}
+
+.buttons {
+    background: transparent;
+    border: none;
+    padding: 0;
+    gap: 4px;
+}
+
+button {
+    height: 32px;
+    padding: 0 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+}
+
+#playBtn {
+    background-color: var(--accent-success);
+    color: #000;
+}
+
+#playBtn:hover {
+    filter: brightness(1.2);
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+}
+
+#stopBtn {
+    background-color: #2a2a32;
+    color: var(--text-main);
+    border: 1px solid var(--border-bright);
+}
+
+#stopBtn:hover {
+    background-color: var(--accent-danger);
+    color: #fff;
+}
+
+/* --- Main Layout --- */
+.main-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* --- Sidebar (Plugin/Browser Style) --- */
+.sidebar {
+    width: 240px;
+    height: 100%; /* 전체 높이 사용 */
+    background-color: var(--bg-panel);
+    border-right: 1px solid var(--border-dim);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0; /* 크기 고정 */
+}
+
+.sidebar-header {
+    padding: 16px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-dim);
+    letter-spacing: 0.05em;
+}
+
+.sidebar-info {
+    padding: 12px 16px;
+    font-size: 10px;
+    color: var(--text-muted);
+    background: rgba(0,0,0,0.2);
+    margin-bottom: 8px;
+}
+
+.sound-block-template {
+    margin: 4px 12px;
+    background: var(--bg-track);
+    border: 1px solid var(--border-dim);
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: grab;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+}
+
+.sound-block-template:hover {
+    background: var(--border-dim);
+    border-color: var(--accent-primary);
+    transform: translateX(2px);
+}
+
+.sound-block-template .desc {
+    font-size: 9px;
+    font-family: var(--font-ui);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+/* --- Timeline & Tracks --- */
+.timeline-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background-color: var(--bg-base);
+    overflow: auto;
+    min-width: 100%; /* 최소 너비 보장 */
+}
+
+/* Timeline Ruler (Bar/Beat indicators) */
+.timeline-ruler {
+    position: sticky;
+    top: 0;
+    height: 32px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-bright);
+    z-index: 90;
+    margin-left: 120px;
+    display: flex;
+    align-items: flex-end;
+    min-width: calc(10000px - 120px); /* 격자와 동일한 너비 */
+}
+
+.bar-marker {
+    position: absolute;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border-left: 2px solid var(--accent-primary);
+    height: 100%;
+    padding-left: 4px;
+}
+
+.beat-marker {
+    position: absolute;
+    bottom: 0;
+    border-left: 1px solid var(--text-muted);
+    height: 12px;
+    opacity: 0.5;
+}
+
+.bar-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-primary);
+    font-family: var(--font-mono);
+}
+
+.timeline-grid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 120px;
+    width: 10000px; /* 충분히 큰 고정 너비로 스크롤 영역 전체 커버 */
+    /* 단순 격자: 박자(Beat)만 표시 - repeating-linear-gradient 사용 */
+    background-image: repeating-linear-gradient(
+        to right,
+        rgba(255,255,255,0.08) 0px,
+        rgba(255,255,255,0.08) 1px,
+        transparent 1px,
+        transparent 100px
+    );
+    pointer-events: none;
+    z-index: 1;
+}
+
+.track {
+    height: 80px;
+    min-height: 80px;
+    border-bottom: 1px solid var(--border-dim);
+    display: flex;
+    position: relative;
+    min-width: 10000px; /* 격자와 동일한 너비로 스크롤 영역 확보 */
+}
+
+.track:nth-child(even) {
+    background-color: rgba(255,255,255,0.01);
+}
+
+.track-label {
+    position: sticky;
+    left: 0;
+    width: 120px;
+    background-color: var(--bg-panel);
+    border-right: 1px solid var(--border-dim);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 10;
+    box-shadow: 5px 0 10px rgba(0,0,0,0.2);
+}
+
+.track-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-dim);
+}
+
+.track-meta {
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.track-label.code-label {
+    border-left: 4px solid var(--accent-success);
+}
+
+.track-content {
+    flex: 1;
+    height: 100%;
+    position: relative;
+    z-index: 5;
+}
+
+/* --- Sound Blocks (Regions) --- */
+.sound-block {
+    position: absolute;
+    height: 60px;
+    top: 10px;
+    background: var(--accent-primary);
+    color: #000;
+    border-radius: 3px;
+    display: flex;
+    align-items: flex-start;
+    padding: 4px 8px;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.2);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: transform 0.1s, filter 0.1s;
+    overflow: hidden;
+    user-select: none;
+}
+
+.sound-block.code-track {
+    background: var(--accent-success);
+}
+
+.sound-block:hover {
+    filter: brightness(1.1);
+}
+
+.sound-block.dragging {
+    opacity: 0.7;
+    z-index: 1000;
+    cursor: grabbing;
+}
+
+.sound-block.ghost-block {
+    position: fixed;
+    pointer-events: none;
+    opacity: 0.5;
+    z-index: 2000;
+    box-shadow: 0 0 20px var(--accent-primary);
+    border: 2px dashed rgba(255,255,255,0.5);
+}
+
+/* ============ RESIZE HANDLE ============ */
+.block-resize-handle {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    cursor: col-resize;
+    background: linear-gradient(90deg, transparent, rgba(0,0,0,0.2));
+    border-left: 1px solid rgba(255,255,255,0.15);
+    transition: all 0.15s ease;
+    z-index: 10;
+}
+
+.block-resize-handle::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    transform: translateY(-50%);
+    height: 20px;
+    width: 3px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 2px;
+}
+
+.block-resize-handle:hover,
+.sound-block.resizing .block-resize-handle {
+    background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.6));
+    border-left-color: var(--accent-primary);
+    width: 12px;
+}
+
+.block-resize-handle:hover::before,
+.sound-block.resizing .block-resize-handle::before {
+    background: rgba(0,0,0,0.5);
+}
+
+/* ============ CONTEXT MENU ============ */
+.block-context-menu {
+    animation: menuFadeIn 0.1s ease;
+}
+
+.block-context-menu .menu-item {
+    transition: all 0.15s ease;
+}
+
+.block-context-menu .menu-item:hover {
+    background: var(--border-dim) !important;
+    color: var(--text-main) !important;
+}
+
+@keyframes menuFadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* ============ TRACK SPLIT VISUALS ============ */
+.sound-block.split-left {
+    border-right: 2px dashed rgba(255,255,255,0.4);
+}
+
+.sound-block.split-right {
+    border-left: 2px dashed rgba(255,255,255,0.4);
+}
+
+.sound-block.resizing {
+    z-index: 100;
+    filter: brightness(1.15);
+    border-color: var(--accent-primary);
+}
+
+.sound-block .resize-indicator {
+    animation: indicatorPulse 0.5s ease infinite alternate;
+}
+
+@keyframes indicatorPulse {
+    from { opacity: 0.8; transform: translateY(0); }
+    to { opacity: 1; transform: translateY(-2px); }
+}
+
+/* Region Waveform Visualization */
+.sound-block::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 30px;
+    background: linear-gradient(to top, rgba(0,0,0,0.2), transparent);
+    mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><path d="M0 10 L5 2 L10 18 L15 5 L20 15 L25 8 L30 12 L35 4 L40 16 L45 7 L50 13 L55 3 L60 17 L65 6 L70 14 L75 9 L80 11 L85 5 L90 15 L95 8 L100 10" stroke="black" fill="none" stroke-width="0.5"/></svg>');
+    mask-size: 40px 100%;
+    mask-repeat: repeat-x;
+    -webkit-mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><path d="M0 10 L5 2 L10 18 L15 5 L20 15 L25 8 L30 12 L35 4 L40 16 L45 7 L50 13 L55 3 L60 17 L65 6 L70 14 L75 9 L80 11 L85 5 L90 15 L95 8 L100 10" stroke="black" fill="none" stroke-width="0.5"/></svg>');
+    -webkit-mask-size: 40px 100%;
+}
+
+/* --- Playhead --- */
+.playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--playhead-color);
+    z-index: 200;
+    left: 120px;
+    cursor: pointer;
+    box-shadow: 0 0 8px var(--playhead-color);
+}
+
+.playhead:hover {
+    width: 3px;
+    background-color: #ff6666;
+}
+
+.playhead::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -6px;
+    width: 12px;
+    height: 12px;
+    background: var(--playhead-color);
+    clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+    pointer-events: auto;
+}
+
+/* --- Console Area (Editor Bottom) --- */
+.console-area {
+    height: 200px;
+    background-color: #050506;
+    border-top: 1px solid var(--border-dim);
+    display: flex;
+    flex-direction: column;
+}
+
+.console-header {
+    height: 32px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-dim);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+}
+
+#consoleText {
+    flex: 1;
+    padding: 12px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-y: auto;
+}
+
+.console-line {
+    margin-bottom: 4px;
+}
+
+.console-line.code { color: var(--text-muted); }
+.console-line.output { color: var(--accent-success); }
+.console-line.output::before { content: '> '; opacity: 0.5; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-base);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-dim);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--border-bright);
+}
+
+/* ============ 리믹스 명령어 스타일 ============ */
+.sound-block-template.remix {
+    background: linear-gradient(135deg, #2d1b4e 0%, #1a1a2e 100%);
+    border-color: #a855f7;
+}
+
+.sound-block-template.remix:hover {
+    border-color: #d8b4fe;
+    box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+}
+
+.sound-block-template.uploaded {
+    background: linear-gradient(135deg, #1e3a29 0%, #1a1a2e 100%);
+    border-color: #22c55e;
+}
+
+.sound-block-template.uploaded:hover {
+    border-color: #4ade80;
+    box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+}
+
+.sidebar-divider {
+    height: 1px;
+    background: var(--border-dim);
+    margin: 12px 16px;
+    opacity: 0.5;
+}
+
+/* ============ 업로드 영역 스타일 ============ */
+.upload-area {
+    margin: 8px 0;
+    min-height: 80px; /* 최소 높이 설정 */
+}
+
+.upload-dropzone {
+    margin: 8px 12px;
+    padding: 20px;
+    border: 2px dashed var(--border-dim);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.2);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.upload-dropzone:hover {
+    border-color: var(--accent-primary);
+    background: rgba(167, 139, 250, 0.05);
+}
+
+.upload-dropzone.dragover {
+    border-color: var(--accent-success);
+    background: rgba(16, 185, 129, 0.1);
+    transform: scale(1.02);
+}
+
+.upload-icon {
+    font-size: 32px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    transition: color 0.2s;
+}
+
+.upload-dropzone:hover .upload-icon {
+    color: var(--accent-primary);
+}
+
+.upload-text {
+    font-size: 10px;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.uploaded-samples {
+    padding: 0 12px;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.sample-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    margin-bottom: 4px;
+    background: var(--bg-track);
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    border: 1px solid var(--border-dim);
+}
+
+.sample-name {
+    color: var(--text-main);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sample-delete {
+    background: transparent;
+    border: none;
+    color: var(--accent-danger);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0 4px;
+    height: auto;
+    line-height: 1;
+}
+
+.sample-delete:hover {
+    color: #ff6b6b;
+}
+
+/* 예시 버튼 스타일 */
+.example-btn {
+    margin: 4px 12px;
+    width: calc(100% - 24px);
+    background: var(--bg-track);
+    border: 1px solid var(--border-dim);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.example-btn:hover {
+    background: var(--border-dim);
+    border-color: var(--accent-primary);
+    transform: translateX(2px);
+}
+
+.example-btn:active {
+    transform: translateX(1px);
+}
+
+/* 업로드된 블록 스타일 */
+.sound-block.uploaded-block {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #fff;
+}
+
+.sound-block.uploaded-block::after {
+    mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><path d="M0 10 L10 5 L20 15 L30 8 L40 12 L50 6 L60 14 L70 9 L80 11 L90 7 L100 10" stroke="black" fill="none" stroke-width="1"/></svg>');
+    -webkit-mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><path d="M0 10 L10 5 L20 15 L30 8 L40 12 L50 6 L60 14 L70 9 L80 11 L90 7 L100 10" stroke="black" fill="none" stroke-width="1"/></svg>');
+}
+
+/* 리믹스 블록 스타일 */
+.sound-block.remix-block {
+    background: linear-gradient(135deg, #a855f7, #7c3aed);
+    color: #fff;
+}
+
+.sound-block.remix-block::after {
+    mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="10" height="10" fill="black"/><rect x="25" y="3" width="10" height="14" fill="black"/><rect x="45" y="7" width="10" height="6" fill="black"/><rect x="65" y="4" width="10" height="12" fill="black"/><rect x="85" y="6" width="10" height="8" fill="black"/></svg>');
+    -webkit-mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="10" height="10" fill="black"/><rect x="25" y="3" width="10" height="14" fill="black"/><rect x="45" y="7" width="10" height="6" fill="black"/><rect x="65" y="4" width="10" height="12" fill="black"/><rect x="85" y="6" width="10" height="8" fill="black"/></svg>');
+}
